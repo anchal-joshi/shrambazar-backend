@@ -1,7 +1,10 @@
 
 package com.shrambazar.service.auth;
 
-import com.shrambazar.dto.auth.*;
+import com.shrambazar.dto.auth.AuthResponse;
+import com.shrambazar.dto.auth.LoginRequest;
+import com.shrambazar.dto.auth.ProviderRegisterRequest;
+import com.shrambazar.dto.auth.SeekerRegisterRequest;
 import com.shrambazar.entity.*;
 import com.shrambazar.enums.*;
 import com.shrambazar.repository.*;
