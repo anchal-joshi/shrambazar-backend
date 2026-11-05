@@ -1,0 +1,200 @@
+
+package com.shrambazar.service.auth;
+
+import com.shrambazar.dto.auth.*;
+import com.shrambazar.entity.*;
+import com.shrambazar.enums.*;
+import com.shrambazar.repository.*;
+import com.shrambazar.security.JwtService;
+import com.shrambazar.security.CustomUserDetailsService;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class AuthService {
+
+    private final UserRepository userRepository;
+    private final SeekerProfileRepository seekerProfileRepository;
+    private final ProviderProfileRepository providerProfileRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
+    private final CustomUserDetailsService userDetailsService;
+
+    public AuthService(
+            UserRepository userRepository,
+            SeekerProfileRepository seekerProfileRepository,
+            ProviderProfileRepository providerProfileRepository,
+            PasswordEncoder passwordEncoder,
+            AuthenticationManager authenticationManager,
+            JwtService jwtService,
+            CustomUserDetailsService userDetailsService) {
+
+        this.userRepository = userRepository;
+        this.seekerProfileRepository = seekerProfileRepository;
+        this.providerProfileRepository = providerProfileRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.authenticationManager = authenticationManager;
+        this.jwtService = jwtService;
+        this.userDetailsService = userDetailsService;
+    }
+
+    @Transactional
+    public AuthResponse registerJobSeeker(SeekerRegisterRequest request) {
+
+        validateRegistration(
+                request.email(),
+                request.password(),
+                request.confirmPassword()
+        );
+
+        User user = createUser(
+                request.fullName(),
+                request.email(),
+                request.password(),
+                request.phoneNumber(),
+                request.dateOfBirth(),
+                UserRole.JOB_SEEKER
+        );
+
+        SeekerProfile profile = new SeekerProfile();
+        profile.setUser(user);
+        profile.setAddress(request.address());
+
+        seekerProfileRepository.save(profile);
+
+        return buildAuthResponse(user);
+    }
+
+    @Transactional
+    public AuthResponse registerJobProvider(ProviderRegisterRequest request) {
+
+        validateRegistration(
+                request.email(),
+                request.password(),
+                request.confirmPassword()
+        );
+
+        User user = createUser(
+                request.fullName(),
+                request.email(),
+                request.password(),
+                request.phoneNumber(),
+                request.dateOfBirth(),
+                UserRole.JOB_PROVIDER
+        );
+
+        ProviderProfile profile = new ProviderProfile();
+        profile.setUser(user);
+        profile.setAddress(request.address());
+        profile.setBusinessName(request.businessName());
+        profile.setBusinessLocation(request.businessLocation());
+
+        providerProfileRepository.save(profile);
+
+        return buildAuthResponse(user);
+    }
+
+    public AuthResponse login(LoginRequest request) {
+
+        String email = normalizeEmail(request.email());
+
+        var authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        email,
+                        request.password()
+                )
+        );
+
+        UserDetails userDetails =
+                (UserDetails) authentication.getPrincipal();
+
+        User user = userRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.UNAUTHORIZED,
+                                "Invalid email or password"
+                        )
+                );
+
+        String token = jwtService.generateToken(userDetails);
+
+        return new AuthResponse(
+                token,
+                "Bearer",
+                user.getId(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getRole()
+        );
+    }
+
+    private User createUser(
+            String fullName,
+            String email,
+            String password,
+            String phoneNumber,
+            java.time.LocalDate dateOfBirth,
+            UserRole role) {
+
+        User user = new User();
+
+        user.setFullName(fullName.trim());
+        user.setEmail(normalizeEmail(email));
+        user.setPasswordHash(passwordEncoder.encode(password));
+        user.setPhoneNumber(phoneNumber);
+        user.setDateOfBirth(dateOfBirth);
+        user.setRole(role);
+        user.setStatus(AccountStatus.ACTIVE);
+
+        return userRepository.save(user);
+    }
+
+    private void validateRegistration(
+            String email,
+            String password,
+            String confirmPassword) {
+
+        if (!password.equals(confirmPassword)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Passwords do not match"
+            );
+        }
+
+        if (userRepository.existsByEmailIgnoreCase(normalizeEmail(email))) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Email is already registered"
+            );
+        }
+    }
+
+    private AuthResponse buildAuthResponse(User user) {
+
+        UserDetails userDetails =
+                userDetailsService.loadUserByUsername(user.getEmail());
+
+        String token = jwtService.generateToken(userDetails);
+
+        return new AuthResponse(
+                token,
+                "Bearer",
+                user.getId(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getRole()
+        );
+    }
+
+    private String normalizeEmail(String email) {
+        return email.trim().toLowerCase(java.util.Locale.ROOT);
+    }
+}

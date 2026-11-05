@@ -33,7 +33,7 @@ public class SeekerProfile {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    protected SeekerProfile() {
+    public SeekerProfile() {
     }
 
     @PrePersist

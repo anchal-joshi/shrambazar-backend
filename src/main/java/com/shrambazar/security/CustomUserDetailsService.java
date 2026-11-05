@@ -1,4 +1,4 @@
-package com.shrambazar.securities;
+package com.shrambazar.security;
 
 import com.shrambazar.entity.User;
 import com.shrambazar.enums.AccountStatus;

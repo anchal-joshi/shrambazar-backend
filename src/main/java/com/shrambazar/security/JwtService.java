@@ -1,5 +1,5 @@
 
-package com.shrambazar.securities;
+package com.shrambazar.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;

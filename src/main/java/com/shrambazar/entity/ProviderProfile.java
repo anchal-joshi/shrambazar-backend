@@ -37,7 +37,7 @@ public class ProviderProfile {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    protected ProviderProfile() {
+    public ProviderProfile() {
     }
 
     @PrePersist
@@ -46,6 +46,7 @@ public class ProviderProfile {
         createdAt = now;
         updatedAt = now;
     }
+
 
     @PreUpdate
     protected void onUpdate() {

@@ -1,8 +1,8 @@
 
 package com.shrambazar.config.security;
 
-import com.shrambazar.securities.CustomUserDetailsService;
-import com.shrambazar.securities.JwtAuthenticationFilter;
+import com.shrambazar.security.CustomUserDetailsService;
+import com.shrambazar.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
