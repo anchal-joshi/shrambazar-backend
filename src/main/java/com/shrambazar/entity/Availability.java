@@ -45,7 +45,7 @@ public class Availability {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    protected Availability() {
+    public Availability() {
     }
 
     @PrePersist
