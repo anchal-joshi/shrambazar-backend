@@ -24,10 +24,7 @@ public class SeekerSkill {
     @JoinColumn(name = "skill_id", nullable = false)
     private Skill skill;
 
-    @Column(length = 30)
-    private String proficiencyLevel;
-
-    protected SeekerSkill() {
+    public SeekerSkill() {
     }
 
     public Long getId() {
@@ -54,11 +51,5 @@ public class SeekerSkill {
         this.skill = skill;
     }
 
-    public String getProficiencyLevel() {
-        return proficiencyLevel;
-    }
 
-    public void setProficiencyLevel(String proficiencyLevel) {
-        this.proficiencyLevel = proficiencyLevel;
-    }
 }
