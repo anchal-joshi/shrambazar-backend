@@ -31,7 +31,7 @@ public class WorkExperience {
 
     private boolean currentlyWorking;
 
-    protected WorkExperience() {
+    public WorkExperience() {
     }
 
     public Long getId() {

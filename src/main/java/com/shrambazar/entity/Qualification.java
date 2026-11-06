@@ -31,7 +31,7 @@ public class Qualification {
 
     private boolean currentlyStudying;
 
-    protected Qualification() {
+    public Qualification() {
     }
 
     public Long getId() {
