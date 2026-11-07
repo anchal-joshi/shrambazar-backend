@@ -28,7 +28,7 @@ public class SavedJob {
     @Column(nullable = false, updatable = false)
     private LocalDateTime savedAt;
 
-    protected SavedJob() {
+    public SavedJob() {
     }
 
     @PrePersist

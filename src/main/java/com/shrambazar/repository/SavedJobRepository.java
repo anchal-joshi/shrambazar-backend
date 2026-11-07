@@ -7,9 +7,12 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
-public interface SavedJobRepository extends JpaRepository<SavedJob, Long> {
+public interface SavedJobRepository
+        extends JpaRepository<SavedJob, Long> {
 
-    List<SavedJob> findBySeekerProfileIdOrderBySavedAtDesc(Long seekerProfileId);
+    List<SavedJob> findBySeekerProfileIdOrderBySavedAtDesc(
+            Long seekerProfileId
+    );
 
     Optional<SavedJob> findBySeekerProfileIdAndJobPostId(
             Long seekerProfileId,
@@ -17,11 +20,6 @@ public interface SavedJobRepository extends JpaRepository<SavedJob, Long> {
     );
 
     boolean existsBySeekerProfileIdAndJobPostId(
-            Long seekerProfileId,
-            Long jobPostId
-    );
-
-    void deleteBySeekerProfileIdAndJobPostId(
             Long seekerProfileId,
             Long jobPostId
     );

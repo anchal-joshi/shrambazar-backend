@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import com.shrambazar.dto.engagement.ProviderContactResponse;
+
 @RestController
 @RequestMapping("/api")
 public class WorkerEngagementController {
@@ -100,6 +102,15 @@ public class WorkerEngagementController {
 
         return ResponseEntity.ok(
                 engagementService.confirmCompletionBySeeker(engagementId)
+        );
+    }
+
+    @GetMapping("/seeker/engagements/{engagementId}/provider-contact")
+    public ResponseEntity<ProviderContactResponse> getProviderContact(
+            @PathVariable Long engagementId) {
+
+        return ResponseEntity.ok(
+                engagementService.getProviderContact(engagementId)
         );
     }
 

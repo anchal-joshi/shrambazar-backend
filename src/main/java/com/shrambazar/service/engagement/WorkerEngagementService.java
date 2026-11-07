@@ -16,6 +16,8 @@ import java.time.LocalDateTime;
 import java.util.EnumSet;
 import java.util.List;
 
+import com.shrambazar.dto.engagement.ProviderContactResponse;
+
 @Service
 public class WorkerEngagementService {
 
@@ -351,5 +353,48 @@ public class WorkerEngagementService {
 
         return mapToResponse(engagement);
     }
+
+
+    @Transactional(readOnly = true)
+    public ProviderContactResponse getProviderContact(Long engagementId) {
+
+        SeekerProfile seeker =
+                currentUserService.getCurrentSeekerProfile();
+
+        WorkerEngagement engagement =
+                engagementRepository.findForSeeker(
+                        engagementId, seeker.getId()
+                ).orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Engagement not found"
+                        )
+                );
+
+        if (engagement.getStatus() != EngagementStatus.CONFIRMED &&
+                engagement.getStatus() != EngagementStatus.IN_PROGRESS &&
+                engagement.getStatus() != EngagementStatus.COMPLETED) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Provider contact is available only after confirmation"
+            );
+        }
+
+        ProviderProfile provider =
+                engagement.getApplication()
+                        .getJobPost()
+                        .getProviderProfile();
+
+        User providerUser = provider.getUser();
+
+        return new ProviderContactResponse(
+                providerUser.getFullName(),
+                providerUser.getPhoneNumber(),
+                provider.getBusinessName(),
+                provider.getBusinessLocation()
+        );
+    }
+
 
 }
