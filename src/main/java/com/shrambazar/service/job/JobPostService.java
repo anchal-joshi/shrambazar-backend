@@ -17,6 +17,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.shrambazar.enums.ApplicationStatus;
+import com.shrambazar.enums.NotificationType;
+import com.shrambazar.repository.ApplicationRepository;
+import com.shrambazar.service.notification.NotificationService;
+
 @Service
 public class JobPostService {
 
@@ -24,17 +29,23 @@ public class JobPostService {
     private final JobPostSkillRepository jobPostSkillRepository;
     private final SkillRepository skillRepository;
     private final CurrentUserService currentUserService;
+    private final ApplicationRepository applicationRepository;
+    private final NotificationService notificationService;
 
     public JobPostService(
             JobPostRepository jobPostRepository,
             JobPostSkillRepository jobPostSkillRepository,
             SkillRepository skillRepository,
-            CurrentUserService currentUserService) {
+            CurrentUserService currentUserService,
+            ApplicationRepository applicationRepository,
+            NotificationService notificationService) {
 
         this.jobPostRepository = jobPostRepository;
         this.jobPostSkillRepository = jobPostSkillRepository;
         this.skillRepository = skillRepository;
         this.currentUserService = currentUserService;
+        this.applicationRepository = applicationRepository;
+        this.notificationService = notificationService;
     }
 
     // Create and publish a job
@@ -101,6 +112,13 @@ public class JobPostService {
 
         replaceJobSkills(job, request.requiredSkillIds());
 
+        notifyApplicants(
+                job,
+                NotificationType.JOB_UPDATED,
+                "Job updated",
+                "The job \"" + job.getTitle() + "\" has been updated. Please review the latest details."
+        );
+
         return mapToResponse(job);
     }
 
@@ -142,6 +160,13 @@ public class JobPostService {
         }
 
         job.setStatus(JobPostStatus.CANCELLED);
+
+        notifyApplicants(
+                job,
+                NotificationType.JOB_CANCELLED,
+                "Job cancelled",
+                "The job \"" + job.getTitle() + "\" has been cancelled by the provider."
+        );
     }
 
     // Public job browsing with basic filters
@@ -379,5 +404,33 @@ public class JobPostService {
 
         return value != null &&
                 value.toLowerCase().contains(search.toLowerCase());
+    }
+
+    private void notifyApplicants(
+            JobPost job,
+            NotificationType type,
+            String title,
+            String message) {
+
+        List<Application> applications =
+                applicationRepository.findByJobPostId(job.getId());
+
+        for (Application application : applications) {
+
+            ApplicationStatus status = application.getStatus();
+
+            if (status == ApplicationStatus.PENDING ||
+                    status == ApplicationStatus.SELECTED) {
+
+                notificationService.createNotification(
+                        application.getSeekerProfile().getUser(),
+                        type,
+                        title,
+                        message,
+                        "JOB_POST",
+                        job.getId()
+                );
+            }
+        }
     }
 }

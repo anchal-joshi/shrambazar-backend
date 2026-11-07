@@ -41,4 +41,6 @@ public interface ApplicationRepository
             Long jobPostId,
             ApplicationStatus status
     );
+
+    List<Application> findByJobPostId(Long jobId);
 }
