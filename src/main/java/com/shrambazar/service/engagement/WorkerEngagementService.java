@@ -1,0 +1,238 @@
+
+package com.shrambazar.service.engagement;
+
+import com.shrambazar.dto.engagement.WorkerEngagementResponse;
+import com.shrambazar.entity.*;
+import com.shrambazar.enums.*;
+import com.shrambazar.repository.*;
+import com.shrambazar.service.CurrentUserService;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDateTime;
+import java.util.EnumSet;
+import java.util.List;
+
+@Service
+public class WorkerEngagementService {
+
+    private final WorkerEngagementRepository engagementRepository;
+    private final ApplicationRepository applicationRepository;
+    private final JobPostRepository jobPostRepository;
+    private final CurrentUserService currentUserService;
+
+    public WorkerEngagementService(
+            WorkerEngagementRepository engagementRepository,
+            ApplicationRepository applicationRepository,
+            JobPostRepository jobPostRepository,
+            CurrentUserService currentUserService) {
+
+        this.engagementRepository = engagementRepository;
+        this.applicationRepository = applicationRepository;
+        this.jobPostRepository = jobPostRepository;
+        this.currentUserService = currentUserService;
+    }
+
+    // Provider selects an applicant
+    @Transactional
+    public WorkerEngagementResponse selectApplicant(
+            Long jobId,
+            Long applicationId) {
+
+        ProviderProfile provider =
+                currentUserService.getCurrentProviderProfile();
+
+        // Lock the job row to prevent concurrent over-selection.
+        JobPost job = jobPostRepository
+                .findByIdAndProviderProfileIdForUpdate(
+                        jobId, provider.getId()
+                )
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Job not found"
+                        )
+                );
+
+        if (job.getStatus() != JobPostStatus.OPEN) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This job is not open"
+            );
+        }
+
+        Application application =
+                applicationRepository.findByIdAndJobPostId(
+                        applicationId, jobId
+                ).orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Application not found"
+                        )
+                );
+
+        if (application.getStatus() != ApplicationStatus.PENDING) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This application is no longer pending"
+            );
+        }
+
+        if (engagementRepository.existsByApplicationId(applicationId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "An engagement already exists for this application"
+            );
+        }
+
+        long selectedCount = engagementRepository.countByJobAndStatuses(
+                jobId,
+                EnumSet.of(
+                        EngagementStatus.AWAITING_RESPONSE,
+                        EngagementStatus.CONFIRMED,
+                        EngagementStatus.IN_PROGRESS,
+                        EngagementStatus.COMPLETED
+                )
+        );
+
+        if (selectedCount >= job.getNumberOfWorkersRequired()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Required number of workers has already been selected"
+            );
+        }
+
+        application.setStatus(ApplicationStatus.SELECTED);
+        applicationRepository.save(application);
+
+        WorkerEngagement engagement = new WorkerEngagement();
+        engagement.setApplication(application);
+        engagement.setStatus(EngagementStatus.AWAITING_RESPONSE);
+        engagement.setSelectedAt(LocalDateTime.now());
+
+        return mapToResponse(
+                engagementRepository.save(engagement)
+        );
+    }
+
+    // Seeker views their engagements
+    @Transactional(readOnly = true)
+    public List<WorkerEngagementResponse> getMyEngagements() {
+
+        SeekerProfile seeker =
+                currentUserService.getCurrentSeekerProfile();
+
+        return engagementRepository
+                .findByApplicationSeekerProfileId(seeker.getId())
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    // Provider views engagements for their jobs
+    @Transactional(readOnly = true)
+    public List<WorkerEngagementResponse> getProviderEngagements() {
+
+        ProviderProfile provider =
+                currentUserService.getCurrentProviderProfile();
+
+        return engagementRepository
+                .findByApplicationJobPostProviderProfileId(provider.getId())
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    // Selected seeker confirms the job
+    @Transactional
+    public WorkerEngagementResponse confirmEngagement(Long engagementId) {
+
+        SeekerProfile seeker =
+                currentUserService.getCurrentSeekerProfile();
+
+        WorkerEngagement engagement =
+                findSeekerEngagement(engagementId, seeker.getId());
+
+        validatePendingResponse(engagement);
+
+        if (engagement.getApplication().getJobPost().getStatus()
+                == JobPostStatus.CANCELLED) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This job has been cancelled"
+            );
+        }
+
+        engagement.setStatus(EngagementStatus.CONFIRMED);
+        engagement.setRespondedAt(LocalDateTime.now());
+
+        return mapToResponse(engagement);
+    }
+
+    // Selected seeker declines the job
+    @Transactional
+    public WorkerEngagementResponse declineEngagement(Long engagementId) {
+
+        SeekerProfile seeker =
+                currentUserService.getCurrentSeekerProfile();
+
+        WorkerEngagement engagement =
+                findSeekerEngagement(engagementId, seeker.getId());
+
+        validatePendingResponse(engagement);
+
+        engagement.setStatus(EngagementStatus.DECLINED);
+        engagement.setRespondedAt(LocalDateTime.now());
+
+        return mapToResponse(engagement);
+    }
+
+    private WorkerEngagement findSeekerEngagement(
+            Long engagementId,
+            Long seekerProfileId) {
+
+        return engagementRepository.findForSeeker(
+                engagementId, seekerProfileId
+        ).orElseThrow(() ->
+                new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Engagement not found"
+                )
+        );
+    }
+
+    private void validatePendingResponse(WorkerEngagement engagement) {
+
+        if (engagement.getStatus() != EngagementStatus.AWAITING_RESPONSE) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This engagement is no longer awaiting a response"
+            );
+        }
+    }
+
+    private WorkerEngagementResponse mapToResponse(
+            WorkerEngagement engagement) {
+
+        Application application = engagement.getApplication();
+        JobPost job = application.getJobPost();
+
+        return new WorkerEngagementResponse(
+                engagement.getId(),
+                application.getId(),
+                job.getId(),
+                job.getTitle(),
+                job.getProviderProfile().getUser().getFullName(),
+                application.getSeekerProfile().getUser().getFullName(),
+                engagement.getStatus(),
+                engagement.getSelectedAt(),
+                engagement.getRespondedAt(),
+                engagement.getStartedAt(),
+                engagement.getCompletedAt()
+        );
+    }
+}

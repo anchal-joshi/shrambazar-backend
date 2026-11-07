@@ -49,7 +49,7 @@ public class WorkerEngagement {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    protected WorkerEngagement() {
+    public WorkerEngagement() {
     }
 
     @PrePersist
