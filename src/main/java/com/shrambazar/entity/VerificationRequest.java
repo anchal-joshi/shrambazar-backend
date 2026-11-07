@@ -42,7 +42,7 @@ public class VerificationRequest {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    protected VerificationRequest() {
+    public VerificationRequest() {
     }
 
     @PrePersist

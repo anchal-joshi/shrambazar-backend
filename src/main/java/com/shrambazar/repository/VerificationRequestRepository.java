@@ -4,6 +4,7 @@ package com.shrambazar.repository;
 import com.shrambazar.entity.VerificationRequest;
 import com.shrambazar.enums.VerificationStatus;
 import com.shrambazar.enums.VerificationType;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

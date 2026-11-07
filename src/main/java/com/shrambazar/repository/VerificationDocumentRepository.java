@@ -18,4 +18,9 @@ public interface VerificationDocumentRepository
             Long id,
             Long verificationRequestId
     );
+
+    boolean existsByVerificationRequestIdAndDocumentType(
+            Long verificationRequestId,
+            com.shrambazar.enums.VerificationDocumentType documentType
+    );
 }

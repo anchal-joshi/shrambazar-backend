@@ -38,7 +38,7 @@ public class VerificationDocument {
     @Column(nullable = false, updatable = false)
     private LocalDateTime uploadedAt;
 
-    protected VerificationDocument() {
+    public VerificationDocument() {
     }
 
     @PrePersist
