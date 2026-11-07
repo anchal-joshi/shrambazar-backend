@@ -49,6 +49,9 @@ public class WorkerEngagement {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
+    @Column(nullable = false)
+    private boolean upcomingWorkReminderSent = false;
+
     public WorkerEngagement() {
     }
 
@@ -165,4 +168,13 @@ public class WorkerEngagement {
         this.updatedAt = updatedAt;
     }
 // Generate getters and setters using Alt + Insert.
+
+
+    public boolean isUpcomingWorkReminderSent() {
+        return upcomingWorkReminderSent;
+    }
+
+    public void setUpcomingWorkReminderSent(boolean upcomingWorkReminderSent) {
+        this.upcomingWorkReminderSent = upcomingWorkReminderSent;
+    }
 }

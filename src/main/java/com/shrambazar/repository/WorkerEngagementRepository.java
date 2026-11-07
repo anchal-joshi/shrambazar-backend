@@ -5,7 +5,6 @@ import com.shrambazar.entity.WorkerEngagement;
 import com.shrambazar.enums.EngagementStatus;
 
 import jakarta.persistence.LockModeType;
-import jakarta.persistence.QueryHint;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 
@@ -13,10 +12,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 
 public interface WorkerEngagementRepository
         extends JpaRepository<WorkerEngagement, Long> {
@@ -81,5 +78,33 @@ public interface WorkerEngagementRepository
     Optional<WorkerEngagement> findForSeeker(
             @Param("engagementId") Long engagementId,
             @Param("seekerProfileId") Long seekerProfileId
+    );
+
+    @Query("""
+    SELECT e
+    FROM WorkerEngagement e
+    WHERE e.status = :status
+    AND e.upcomingWorkReminderSent = false
+    AND (
+        e.application.jobPost.startDate > :fromDate
+        OR (
+            e.application.jobPost.startDate = :fromDate
+            AND e.application.jobPost.startTime >= :fromTime
+        )
+    )
+    AND (
+        e.application.jobPost.startDate < :toDate
+        OR (
+            e.application.jobPost.startDate = :toDate
+            AND e.application.jobPost.startTime < :toTime
+        )
+    )
+    """)
+    List<WorkerEngagement> findEngagementsForUpcomingReminder(
+            @Param("status") EngagementStatus status,
+            @Param("fromDate") java.time.LocalDate fromDate,
+            @Param("fromTime") java.time.LocalTime fromTime,
+            @Param("toDate") java.time.LocalDate toDate,
+            @Param("toTime") java.time.LocalTime toTime
     );
 }
