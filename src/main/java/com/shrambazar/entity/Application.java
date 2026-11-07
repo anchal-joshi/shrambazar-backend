@@ -31,15 +31,12 @@ public class Application {
     @Column(nullable = false, length = 30)
     private ApplicationStatus status = ApplicationStatus.PENDING;
 
-    @Column(length = 1000)
-    private String coverLetter;
-
     @Column(nullable = false, updatable = false)
     private LocalDateTime appliedAt;
 
     private LocalDateTime updatedAt;
 
-    protected Application() {
+    public Application() {
     }
 
     @PrePersist
@@ -84,14 +81,6 @@ public class Application {
 
     public void setStatus(ApplicationStatus status) {
         this.status = status;
-    }
-
-    public String getCoverLetter() {
-        return coverLetter;
-    }
-
-    public void setCoverLetter(String coverLetter) {
-        this.coverLetter = coverLetter;
     }
 
     public LocalDateTime getAppliedAt() {

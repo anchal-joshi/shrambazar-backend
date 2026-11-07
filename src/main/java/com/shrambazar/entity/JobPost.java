@@ -31,9 +31,6 @@ public class JobPost {
     @Column(columnDefinition = "TEXT")
     private String responsibilities;
 
-    @Column(nullable = false, length = 100)
-    private String category;
-
     @Column(nullable = false, length = 255)
     private String address;
 
@@ -45,10 +42,6 @@ public class JobPost {
 
     @Column(length = 100)
     private String province;
-
-    private Double latitude;
-
-    private Double longitude;
 
     @Column(nullable = false)
     private LocalDate startDate;
@@ -72,9 +65,6 @@ public class JobPost {
     @Column(nullable = false, length = 30)
     private PaymentMethod paymentMethod;
 
-    @Column(length = 3, nullable = false)
-    private String currencyCode = "NPR";
-
     private Integer requiredExperienceMonths;
 
     @Column(nullable = false)
@@ -92,7 +82,7 @@ public class JobPost {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    protected JobPost() {
+    public JobPost() {
     }
 
     @PrePersist
@@ -147,14 +137,6 @@ public class JobPost {
         this.responsibilities = responsibilities;
     }
 
-    public String getCategory() {
-        return category;
-    }
-
-    public void setCategory(String category) {
-        this.category = category;
-    }
-
     public String getAddress() {
         return address;
     }
@@ -185,22 +167,6 @@ public class JobPost {
 
     public void setProvince(String province) {
         this.province = province;
-    }
-
-    public Double getLatitude() {
-        return latitude;
-    }
-
-    public void setLatitude(Double latitude) {
-        this.latitude = latitude;
-    }
-
-    public Double getLongitude() {
-        return longitude;
-    }
-
-    public void setLongitude(Double longitude) {
-        this.longitude = longitude;
     }
 
     public LocalDate getStartDate() {
@@ -257,14 +223,6 @@ public class JobPost {
 
     public void setPaymentMethod(PaymentMethod paymentMethod) {
         this.paymentMethod = paymentMethod;
-    }
-
-    public String getCurrencyCode() {
-        return currencyCode;
-    }
-
-    public void setCurrencyCode(String currencyCode) {
-        this.currencyCode = currencyCode;
     }
 
     public Integer getRequiredExperienceMonths() {

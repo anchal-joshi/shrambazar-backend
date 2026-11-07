@@ -14,13 +14,17 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 @Service
 public class CurrentUserService {
 
     private final UserRepository userRepository;
     private final SeekerProfileRepository seekerProfileRepository;
     private final ProviderProfileRepository providerProfileRepository;
+
+    private static final Logger log =
+            LoggerFactory.getLogger(CurrentUserService.class);
 
     public CurrentUserService(
             UserRepository userRepository,
@@ -60,6 +64,9 @@ public class CurrentUserService {
     public SeekerProfile getCurrentSeekerProfile() {
 
         User user = getCurrentUser();
+
+        log.info("Authenticated user: email={}, role={}",
+                user.getEmail(), user.getRole());
 
         if (user.getRole() != UserRole.JOB_SEEKER) {
             throw new ResponseStatusException(

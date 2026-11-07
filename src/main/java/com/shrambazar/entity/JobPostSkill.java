@@ -27,7 +27,7 @@ public class JobPostSkill {
     @Column(nullable = false)
     private boolean required = true;
 
-    protected JobPostSkill() {
+    public JobPostSkill() {
     }
 
     public Long getId() {
@@ -61,4 +61,6 @@ public class JobPostSkill {
     public void setRequired(boolean required) {
         this.required = required;
     }
+
+
 }

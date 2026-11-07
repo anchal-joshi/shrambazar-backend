@@ -22,6 +22,16 @@ public interface ApplicationRepository
             Long seekerProfileId
     );
 
+    Optional<Application> findByIdAndSeekerProfileId(
+            Long id,
+            Long seekerProfileId
+    );
+
+    Optional<Application> findByIdAndJobPostId(
+            Long id,
+            Long jobPostId
+    );
+
     boolean existsByJobPostIdAndSeekerProfileId(
             Long jobPostId,
             Long seekerProfileId
