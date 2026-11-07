@@ -43,7 +43,7 @@ public class Report {
 
     private LocalDateTime resolvedAt;
 
-    protected Report() {
+    public Report() {
     }
 
     @PrePersist

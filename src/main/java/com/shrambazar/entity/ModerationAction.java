@@ -32,7 +32,7 @@ public class ModerationAction {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    protected ModerationAction() {
+    public ModerationAction() {
     }
 
     @PrePersist

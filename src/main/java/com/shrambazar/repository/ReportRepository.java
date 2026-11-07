@@ -11,9 +11,13 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
 
     List<Report> findByReporterIdOrderByCreatedAtDesc(Long reporterId);
 
-    List<Report> findByStatusOrderByCreatedAtAsc(ReportStatus status);
+    List<Report> findByStatusOrderByCreatedAtAsc(
+            ReportStatus status
+    );
 
     List<Report> findByReportedUserId(Long userId);
 
     List<Report> findByReportedJobPostId(Long jobPostId);
+
+    List<Report> findAllByOrderByCreatedAtDesc();
 }

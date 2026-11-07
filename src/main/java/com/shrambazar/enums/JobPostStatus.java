@@ -5,5 +5,6 @@ public enum JobPostStatus {
     OPEN,
     CLOSED,
     CANCELLED,
-    COMPLETED
+    COMPLETED,
+    REMOVED
 }
