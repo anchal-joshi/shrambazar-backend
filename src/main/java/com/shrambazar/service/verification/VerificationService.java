@@ -7,6 +7,7 @@ import com.shrambazar.enums.*;
 import com.shrambazar.repository.*;
 import com.shrambazar.service.CurrentUserService;
 
+import com.shrambazar.service.notification.NotificationService;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,17 +25,20 @@ public class VerificationService {
     private final VerificationDocumentRepository documentRepository;
     private final VerificationFileStorageService storageService;
     private final CurrentUserService currentUserService;
+    private final NotificationService notificationService;
 
     public VerificationService(
             VerificationRequestRepository requestRepository,
             VerificationDocumentRepository documentRepository,
             VerificationFileStorageService storageService,
-            CurrentUserService currentUserService) {
+            CurrentUserService currentUserService,
+            NotificationService notificationService) {
 
         this.requestRepository = requestRepository;
         this.documentRepository = documentRepository;
         this.storageService = storageService;
         this.currentUserService = currentUserService;
+        this.notificationService = notificationService;
     }
 
     // User submits a verification request
@@ -200,6 +204,15 @@ public class VerificationService {
         request.setReviewedAt(LocalDateTime.now());
         request.setReviewNote(note);
 
+        notificationService.createNotification(
+                request.getUser(),
+                NotificationType.VERIFICATION_APPROVED,
+                "Verification approved",
+                "Your verification request has been approved.",
+                "VERIFICATION",
+                request.getId()
+        );
+
         return mapToResponse(request);
     }
 
@@ -224,6 +237,16 @@ public class VerificationService {
         request.setReviewedBy(admin);
         request.setReviewedAt(LocalDateTime.now());
         request.setReviewNote(note.trim());
+
+        notificationService.createNotification(
+                request.getUser(),
+                NotificationType.VERIFICATION_REJECTED,
+                "Verification rejected",
+                "Your verification request was rejected: "
+                        + note.trim(),
+                "VERIFICATION",
+                request.getId()
+        );
 
         return mapToResponse(request);
     }

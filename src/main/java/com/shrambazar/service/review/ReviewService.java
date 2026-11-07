@@ -7,6 +7,7 @@ import com.shrambazar.enums.*;
 import com.shrambazar.repository.*;
 import com.shrambazar.service.CurrentUserService;
 
+import com.shrambazar.service.notification.NotificationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,17 +22,20 @@ public class ReviewService {
     private final WorkerEngagementRepository engagementRepository;
     private final UserRepository userRepository;
     private final CurrentUserService currentUserService;
+    private final NotificationService notificationService;
 
     public ReviewService(
             ReviewRepository reviewRepository,
             WorkerEngagementRepository engagementRepository,
             UserRepository userRepository,
-            CurrentUserService currentUserService) {
+            CurrentUserService currentUserService,
+            NotificationService notificationService) {
 
         this.reviewRepository = reviewRepository;
         this.engagementRepository = engagementRepository;
         this.userRepository = userRepository;
         this.currentUserService = currentUserService;
+        this.notificationService = notificationService;
     }
 
     // Submit a review after completed work
@@ -128,7 +132,18 @@ public class ReviewService {
                         : request.comment().trim()
         );
 
-        return mapToResponse(reviewRepository.save(review));
+        Review savedReview = reviewRepository.save(review);
+
+        notificationService.createNotification(
+                reviewee,
+                NotificationType.REVIEW_RECEIVED,
+                "You received a new review",
+                reviewer.getFullName() + " reviewed your completed job.",
+                "REVIEW",
+                savedReview.getId()
+        );
+
+        return mapToResponse(savedReview);
     }
 
     // View reviews received by a user

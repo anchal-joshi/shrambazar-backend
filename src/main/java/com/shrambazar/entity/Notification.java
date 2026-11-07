@@ -40,7 +40,7 @@ public class Notification {
 
     private LocalDateTime readAt;
 
-    protected Notification() {
+    public Notification() {
     }
 
     @PrePersist

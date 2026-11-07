@@ -7,6 +7,7 @@ import com.shrambazar.enums.*;
 import com.shrambazar.repository.*;
 import com.shrambazar.service.CurrentUserService;
 
+import com.shrambazar.service.notification.NotificationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,17 +26,20 @@ public class WorkerEngagementService {
     private final ApplicationRepository applicationRepository;
     private final JobPostRepository jobPostRepository;
     private final CurrentUserService currentUserService;
+    private final NotificationService notificationService;
 
     public WorkerEngagementService(
             WorkerEngagementRepository engagementRepository,
             ApplicationRepository applicationRepository,
             JobPostRepository jobPostRepository,
-            CurrentUserService currentUserService) {
+            CurrentUserService currentUserService,
+            NotificationService notificationService) {
 
         this.engagementRepository = engagementRepository;
         this.applicationRepository = applicationRepository;
         this.jobPostRepository = jobPostRepository;
         this.currentUserService = currentUserService;
+        this.notificationService = notificationService;
     }
 
     // Provider selects an applicant
@@ -115,9 +119,22 @@ public class WorkerEngagementService {
         engagement.setStatus(EngagementStatus.AWAITING_RESPONSE);
         engagement.setSelectedAt(LocalDateTime.now());
 
-        return mapToResponse(
-                engagementRepository.save(engagement)
+        WorkerEngagement saved =
+                engagementRepository.save(engagement);
+
+        notificationService.createNotification(
+                application.getSeekerProfile().getUser(),
+                NotificationType.APPLICATION_SELECTED,
+                "You've been selected!",
+                "You have been selected for "
+                        + job.getTitle()
+                        + ". Please confirm or decline.",
+                "ENGAGEMENT",
+                saved.getId()
         );
+
+        return mapToResponse(saved);
+
     }
 
     // Seeker views their engagements
@@ -172,6 +189,23 @@ public class WorkerEngagementService {
         engagement.setStatus(EngagementStatus.CONFIRMED);
         engagement.setRespondedAt(LocalDateTime.now());
 
+        notificationService.createNotification(
+                engagement.getApplication()
+                        .getJobPost()
+                        .getProviderProfile()
+                        .getUser(),
+                NotificationType.WORKER_CONFIRMED,
+                "Worker confirmed the job",
+                engagement.getApplication()
+                        .getSeekerProfile()
+                        .getUser().getFullName()
+                        + " confirmed "
+                        + engagement.getApplication()
+                        .getJobPost().getTitle(),
+                "ENGAGEMENT",
+                engagement.getId()
+        );
+
         return mapToResponse(engagement);
     }
 
@@ -189,6 +223,23 @@ public class WorkerEngagementService {
 
         engagement.setStatus(EngagementStatus.DECLINED);
         engagement.setRespondedAt(LocalDateTime.now());
+
+        notificationService.createNotification(
+                engagement.getApplication()
+                        .getJobPost()
+                        .getProviderProfile()
+                        .getUser(),
+                NotificationType.WORKER_DECLINED,
+                "Worker declined the job",
+                engagement.getApplication()
+                        .getSeekerProfile()
+                        .getUser().getFullName()
+                        + " declined "
+                        + engagement.getApplication()
+                        .getJobPost().getTitle(),
+                "ENGAGEMENT",
+                engagement.getId()
+        );
 
         return mapToResponse(engagement);
     }

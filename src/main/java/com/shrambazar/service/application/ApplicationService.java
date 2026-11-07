@@ -5,6 +5,7 @@ import com.shrambazar.dto.application.*;
 import com.shrambazar.entity.*;
 import com.shrambazar.enums.ApplicationStatus;
 import com.shrambazar.enums.JobPostStatus;
+import com.shrambazar.enums.NotificationType;
 import com.shrambazar.repository.*;
 import com.shrambazar.service.CurrentUserService;
 
@@ -19,6 +20,8 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.shrambazar.service.notification.NotificationService;
+
 @Service
 public class ApplicationService {
 
@@ -26,6 +29,7 @@ public class ApplicationService {
     private final JobPostRepository jobPostRepository;
     private final SeekerSkillRepository seekerSkillRepository;
     private final CurrentUserService currentUserService;
+    private final NotificationService notificationService;
 
     private static final Logger log =
             LoggerFactory.getLogger(ApplicationService.class);
@@ -34,12 +38,14 @@ public class ApplicationService {
             ApplicationRepository applicationRepository,
             JobPostRepository jobPostRepository,
             SeekerSkillRepository seekerSkillRepository,
-            CurrentUserService currentUserService) {
+            CurrentUserService currentUserService,
+            NotificationService notificationService) {
 
         this.applicationRepository = applicationRepository;
         this.jobPostRepository = jobPostRepository;
         this.seekerSkillRepository = seekerSkillRepository;
         this.currentUserService = currentUserService;
+        this.notificationService = notificationService;
     }
 
     // Seeker applies for a job
@@ -86,9 +92,19 @@ public class ApplicationService {
         application.setSeekerProfile(seeker);
         application.setStatus(ApplicationStatus.PENDING);
 
-        return mapToResponse(
-                applicationRepository.save(application)
+        Application saved = applicationRepository.save(application);
+
+        notificationService.createNotification(
+                job.getProviderProfile().getUser(),
+                NotificationType.APPLICATION_SUBMITTED,
+                "New job application",
+                seeker.getUser().getFullName()
+                        + " applied for your job: " + job.getTitle(),
+                "APPLICATION",
+                saved.getId()
         );
+
+        return mapToResponse(saved);
     }
 
     // Seeker views all own applications
@@ -150,6 +166,17 @@ public class ApplicationService {
         }
 
         application.setStatus(ApplicationStatus.WITHDRAWN);
+
+        notificationService.createNotification(
+                application.getJobPost().getProviderProfile().getUser(),
+                NotificationType.APPLICATION_WITHDRAWN,
+                "Application withdrawn",
+                application.getSeekerProfile().getUser().getFullName()
+                        + " withdrew their application for "
+                        + application.getJobPost().getTitle(),
+                "APPLICATION",
+                application.getId()
+        );
     }
 
     // Provider views applicants for their own job
@@ -209,6 +236,17 @@ public class ApplicationService {
         }
 
         application.setStatus(ApplicationStatus.NOT_SELECTED);
+
+        notificationService.createNotification(
+                application.getSeekerProfile().getUser(),
+                NotificationType.APPLICATION_REJECTED,
+                "Application update",
+                "Your application for "
+                        + application.getJobPost().getTitle()
+                        + " was not selected.",
+                "APPLICATION",
+                application.getId()
+        );
     }
 
     private ApplicationResponse mapToResponse(Application application) {
