@@ -13,8 +13,37 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
 public interface WorkerEngagementRepository
         extends JpaRepository<WorkerEngagement, Long> {
+
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+    SELECT e FROM WorkerEngagement e
+    WHERE e.id = :engagementId
+    AND e.application.jobPost.providerProfile.id = :providerId
+    """)
+    Optional<WorkerEngagement> findForProviderForUpdate(
+            @Param("engagementId") Long engagementId,
+            @Param("providerId") Long providerId
+    );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+    SELECT e FROM WorkerEngagement e
+    WHERE e.id = :engagementId
+    AND e.application.seekerProfile.id = :seekerId
+    """)
+    Optional<WorkerEngagement> findForSeekerForUpdate(
+            @Param("engagementId") Long engagementId,
+            @Param("seekerId") Long seekerId
+    );
+
 
     Optional<WorkerEngagement> findByApplicationId(Long applicationId);
 

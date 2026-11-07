@@ -229,10 +229,127 @@ public class WorkerEngagementService {
                 job.getProviderProfile().getUser().getFullName(),
                 application.getSeekerProfile().getUser().getFullName(),
                 engagement.getStatus(),
+                engagement.isProviderCompletionConfirmed(),
+                engagement.isSeekerCompletionConfirmed(),
                 engagement.getSelectedAt(),
                 engagement.getRespondedAt(),
                 engagement.getStartedAt(),
                 engagement.getCompletedAt()
         );
     }
+
+
+    // Provider marks confirmed work as started
+    @Transactional
+    public WorkerEngagementResponse startWork(Long engagementId) {
+
+        ProviderProfile provider =
+                currentUserService.getCurrentProviderProfile();
+
+        WorkerEngagement engagement =
+                engagementRepository.findForProviderForUpdate(
+                        engagementId, provider.getId()
+                ).orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Engagement not found"
+                        )
+                );
+
+        if (engagement.getStatus() != EngagementStatus.CONFIRMED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only confirmed engagements can be started"
+            );
+        }
+
+        if (engagement.getApplication().getJobPost().getStatus()
+                == JobPostStatus.CANCELLED) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This job has been cancelled"
+            );
+        }
+
+        engagement.setStatus(EngagementStatus.IN_PROGRESS);
+        engagement.setStartedAt(LocalDateTime.now());
+
+        return mapToResponse(engagement);
+    }
+
+    // Provider confirms work completion
+    @Transactional
+    public WorkerEngagementResponse confirmCompletionByProvider(
+            Long engagementId) {
+
+        ProviderProfile provider =
+                currentUserService.getCurrentProviderProfile();
+
+        WorkerEngagement engagement =
+                engagementRepository.findForProviderForUpdate(
+                        engagementId, provider.getId()
+                ).orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Engagement not found"
+                        )
+                );
+
+        return confirmCompletion(engagement, true);
+    }
+
+    // Seeker confirms work completion
+    @Transactional
+    public WorkerEngagementResponse confirmCompletionBySeeker(
+            Long engagementId) {
+
+        SeekerProfile seeker =
+                currentUserService.getCurrentSeekerProfile();
+
+        WorkerEngagement engagement =
+                engagementRepository.findForSeekerForUpdate(
+                        engagementId, seeker.getId()
+                ).orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Engagement not found"
+                        )
+                );
+
+        return confirmCompletion(engagement, false);
+    }
+
+    // Shared completion logic
+    private WorkerEngagementResponse confirmCompletion(
+            WorkerEngagement engagement,
+            boolean providerConfirmation) {
+
+        if (engagement.getStatus() == EngagementStatus.COMPLETED) {
+            return mapToResponse(engagement);
+        }
+
+        if (engagement.getStatus() != EngagementStatus.IN_PROGRESS) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Work must be in progress before completion confirmation"
+            );
+        }
+
+        if (providerConfirmation) {
+            engagement.setProviderCompletionConfirmed(true);
+        } else {
+            engagement.setSeekerCompletionConfirmed(true);
+        }
+
+        if (engagement.isProviderCompletionConfirmed() &&
+                engagement.isSeekerCompletionConfirmed()) {
+
+            engagement.setStatus(EngagementStatus.COMPLETED);
+            engagement.setCompletedAt(LocalDateTime.now());
+        }
+
+        return mapToResponse(engagement);
+    }
+
 }

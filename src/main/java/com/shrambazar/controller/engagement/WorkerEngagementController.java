@@ -71,4 +71,36 @@ public class WorkerEngagementController {
                 engagementService.declineEngagement(engagementId)
         );
     }
+
+
+    // Provider marks work as started
+    @PostMapping("/provider/engagements/{engagementId}/start")
+    public ResponseEntity<WorkerEngagementResponse> startWork(
+            @PathVariable Long engagementId) {
+
+        return ResponseEntity.ok(
+                engagementService.startWork(engagementId)
+        );
+    }
+
+    // Provider confirms work completion
+    @PostMapping("/provider/engagements/{engagementId}/confirm-completion")
+    public ResponseEntity<WorkerEngagementResponse>
+    confirmCompletionByProvider(@PathVariable Long engagementId) {
+
+        return ResponseEntity.ok(
+                engagementService.confirmCompletionByProvider(engagementId)
+        );
+    }
+
+    // Seeker confirms work completion
+    @PostMapping("/seeker/engagements/{engagementId}/confirm-completion")
+    public ResponseEntity<WorkerEngagementResponse>
+    confirmCompletionBySeeker(@PathVariable Long engagementId) {
+
+        return ResponseEntity.ok(
+                engagementService.confirmCompletionBySeeker(engagementId)
+        );
+    }
+
 }

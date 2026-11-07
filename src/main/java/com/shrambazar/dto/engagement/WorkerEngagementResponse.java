@@ -13,7 +13,12 @@ public record WorkerEngagementResponse(
         String jobTitle,
         String providerName,
         String workerName,
+
         EngagementStatus status,
+
+        boolean providerCompletionConfirmed,
+        boolean seekerCompletionConfirmed,
+
         LocalDateTime selectedAt,
         LocalDateTime respondedAt,
         LocalDateTime startedAt,
