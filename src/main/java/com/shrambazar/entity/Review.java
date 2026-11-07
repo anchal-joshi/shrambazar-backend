@@ -44,7 +44,7 @@ public class Review {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    protected Review() {
+    public Review() {
     }
 
     @PrePersist
