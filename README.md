@@ -3,23 +3,81 @@
 
 **A Flexible Workforce Marketplace | Connecting Job Seekers with Job Providers**
 
-ShramBazar is a web-based workforce marketplace designed to connect individuals seeking flexible employment opportunities with businesses and individuals looking for temporary or short-term workers.
+[![Java](https://img.shields.io/badge/Java-21-orange)](https://www.oracle.com/java/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-Backend-6DB33F)](https://spring.io/projects/spring-boot)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-336791)](https://www.postgresql.org/)
+[![Security](https://img.shields.io/badge/Security-JWT-blue)](https://jwt.io/)
 
-The platform makes employment more accessible by allowing job seekers to discover opportunities based on their skills and availability, while enabling job providers to publish vacancies and manage applications.
+**Repository:** [github.com/anchal-joshi/shrambazar-backend](https://github.com/anchal-joshi/shrambazar-backend)
+
+## Overview
+
+ShramBazar is a flexible workforce marketplace designed to connect people looking for short-term employment with businesses and individuals who need temporary workers.
+
+Unlike traditional job portals that primarily focus on permanent positions and lengthy recruitment processes, ShramBazar focuses on flexible work opportunities lasting a few hours, days, or weeks.
+
+For example:
+- A shop looking for additional sales staff during the Dashain or Tihar shopping season.
+- An event organizer needing temporary workers for a one-day event.
+- A restaurant requiring extra staff during weekends or busy periods.
+- A business looking for temporary helpers for a few days.
+- Students or individuals seeking part-time opportunities alongside their studies or regular employment.
+
+The platform provides a centralized space where job providers can publish opportunities and job seekers can share their skills and availability.
 
 This repository contains the **backend implementation** of ShramBazar, developed using Java and Spring Boot.
 
 ## Key Features
 
-- **Authentication & Authorization:** Secure user authentication using JWT and role-based access control.
-- **Role Management:** Separate functionality for Job Seekers, Job Providers, and Administrators.
-- **Job Management:** Job providers can create and manage job postings with relevant details and requirements.
-- **Job Applications:** Job seekers can apply for opportunities and track application statuses.
-- **Application Management:** Job providers can review applications and select suitable candidates.
-- **User Profiles:** Support for user information, skills, experience, and availability.
-- **Messaging:** Communication functionality between job seekers and providers.
-- **Reviews & Ratings:** Feedback functionality following job completion.
-- **Account Management:** User account operations with appropriate authorization.
+### 1. Authentication & Role-Based Authorization
+- Secure user authentication using JWT.
+- Role-based access control.
+- Separate permissions for Job Seekers, Job Providers, and Administrators.
+- Protected endpoints for authenticated users.
+
+### 2. Job Seeker Management
+- Create and manage personal profiles.
+- Add skills and relevant work experience.
+- Set and update availability based on specific dates and time slots.
+- Manage availability as schedules change.
+- Discover opportunities that match their availability and skills.
+- Apply for suitable short-term jobs.
+
+### 3. Job Posting & Management
+- Job providers can create, update, and manage job postings.
+- Specify job descriptions, requirements, and work schedules.
+- Publish opportunities lasting a few hours, days, or weeks.
+- Reach individuals looking for temporary and flexible employment.
+
+### 4. Job Application Management
+- Job seekers can apply for available opportunities.
+- Track application progress through different statuses.
+- Job providers can review applications and select suitable candidates.
+- Manage application decisions, including selected, not selected, withdrawn, and cancelled applications.
+
+### 5. Messaging & Communication
+- Communication functionality to facilitate interaction between job seekers and providers.
+- Supports coordination between users during the hiring process.
+
+### 6. Reviews & Ratings
+- Users can provide feedback after a job is completed.
+- Helps establish trust and accountability within the marketplace.
+
+### 7. Administrative Management
+- Dedicated administrator role.
+- Administrative access to platform management functionality.
+
+## How ShramBazar Works
+
+The platform follows a straightforward workflow:
+
+1. **Register:** Users create an account as a Job Seeker or Job Provider.
+2. **Set Up Profile:** Job seekers provide their skills, experience, and other relevant information.
+3. **Set Availability:** Job seekers specify the dates and time slots when they are available to work. They can update their availability whenever their schedules change.
+4. **Post Opportunities:** Job providers publish temporary or short-term job opportunities with relevant details and schedules.
+5. **Apply for Jobs:** Job seekers explore opportunities and apply for jobs that suit their availability.
+6. **Review Applications:** Job providers review applications and select suitable candidates.
+7. **Coordinate & Complete:** Selected users coordinate with providers, complete the job, and exchange feedback.
 
 ## Technology Stack
 
@@ -38,38 +96,30 @@ This repository contains the **backend implementation** of ShramBazar, developed
 
 | Role | Responsibilities |
 |---|---|
-| JOB_SEEKER | Create a profile, explore opportunities, apply for jobs, and manage applications. |
-| JOB_PROVIDER | Publish job opportunities, review applications, and manage hiring decisions. |
-| ADMIN | Manage and oversee platform operations. |
-
-## Application Workflow
-
-1. Users register and authenticate with the platform.
-2. Job providers publish opportunities with job descriptions, requirements, and schedules.
-3. Job seekers explore available opportunities and submit applications.
-4. Job providers review applications and make selection decisions.
-5. Application statuses are updated throughout the recruitment process.
-6. Communication between relevant users facilitates coordination.
-7. Once a job is completed, users can provide reviews and ratings.
+| JOB_SEEKER | Manage profiles, skills, experience, availability, and job applications. |
+| JOB_PROVIDER | Publish job opportunities, review applications, and manage selections. |
+| ADMIN | Oversee and manage platform operations. |
 
 ## Backend Architecture
 
 The backend follows a layered architecture to maintain separation of concerns, improve maintainability, and organize application logic.
 
-- **Controller Layer:** Handles incoming HTTP requests and API responses.
-- **Service Layer:** Contains business logic and application operations.
-- **Repository Layer:** Manages database operations using Spring Data JPA.
-- **Entity Layer:** Defines database entities and their relationships.
-- **DTO Layer:** Handles structured data transfer between the client and server.
-- **Security Layer:** Manages authentication, authorization, JWT validation, and protected endpoints.
+| Layer | Responsibility |
+|---|---|
+| Controller | Handles HTTP requests and API responses. |
+| Service | Implements business logic and application operations. |
+| Repository | Handles database operations using Spring Data JPA. |
+| Entity | Defines database entities and relationships. |
+| DTO | Manages structured data transfer between the client and server. |
+| Security | Handles JWT authentication, authorization, and protected endpoints. |
 
 ## Getting Started
 
 ### Prerequisites
 
-Make sure you have the following installed:
+Ensure that the following are installed:
 
-- Java Development Kit (JDK)
+- Java JDK 21
 - PostgreSQL
 - Maven
 - Git
@@ -78,8 +128,8 @@ Make sure you have the following installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
-cd shrambazar
+git clone https://github.com/anchal-joshi/shrambazar-backend.git
+cd shrambazar-backend
 ```
 
 ### 2. Create the Database
@@ -90,9 +140,11 @@ Create a PostgreSQL database:
 CREATE DATABASE shrambazar;
 ```
 
-### 3. Configure Database Credentials
+### 3. Configure Application Properties
 
-Update your `application.properties` or `application.yml` file with your PostgreSQL connection details.
+Update your `application.properties` or `application.yml` file with your local PostgreSQL credentials.
+
+Example:
 
 ```properties
 spring.datasource.url=jdbc:postgresql://localhost:5432/shrambazar
@@ -100,7 +152,7 @@ spring.datasource.username=your_username
 spring.datasource.password=your_password
 ```
 
-Configure the remaining application properties and JWT secret according to your local environment.
+Configure the remaining application properties, including the JWT secret, according to your local environment.
 
 ### 4. Run the Application
 
@@ -110,7 +162,7 @@ Using Maven:
 mvn spring-boot:run
 ```
 
-Alternatively, run the main Spring Boot application class from your IDE.
+Alternatively, open the project in IntelliJ IDEA and run the main Spring Boot application class.
 
 The backend runs on:
 
@@ -120,14 +172,16 @@ http://localhost:8080
 
 ## Project Context
 
-ShramBazar was developed as part of a **Social Innovation Project** at IIMS College, with a focus on **SDG 8 – Decent Work and Economic Growth**.
+ShramBazar was developed as part of a **Social Innovation Project at IIMS College**, focusing on **United Nations Sustainable Development Goal 8 (SDG 8): Decent Work and Economic Growth**.
 
-The project addresses the challenges of finding flexible employment opportunities and accessing short-term workforce services by providing a centralized platform for job seekers and job providers.
+The project aims to make flexible employment more accessible by bridging the gap between people seeking short-term work and organizations or individuals requiring temporary workforce support.
 
 ### Backend Contribution
 
-Design and implementation of backend functionality, REST APIs, database integration, authentication, authorization, and application business logic using Java, Spring Boot, and PostgreSQL.
+Backend development using Java and Spring Boot, including REST API development, database integration, authentication, authorization, and implementation of core application business logic.
 
 ---
 
 **ShramBazar – Making Flexible Work Opportunities More Accessible.**
+
+[View Backend Repository](https://github.com/anchal-joshi/shrambazar-backend)
